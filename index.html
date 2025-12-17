@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Assets Downloader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 { margin-bottom: 10px; color: #ff6b81; }
+        p { color: #888; margin-bottom: 30px; }
+
+        .btn-main {
+            background: #ff6b81; color: white; border: none;
+            padding: 15px 30px; font-size: 1.2rem; border-radius: 30px;
+            cursor: pointer; transition: transform 0.2s;
+            margin-bottom: 40px; box-shadow: 0 4px 15px rgba(255, 107, 129, 0.4);
+        }
+        .btn-main:hover { transform: scale(1.05); }
+        .btn-main:active { transform: scale(0.95); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #333;
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #444;
+        }
+
+        .preview-img {
+            width: 100%;
+            height: 100px;
+            object-fit: contain; /* Shows full image */
+            background: #000;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .btn-small {
+            background: #444; color: white;
+            text-decoration: none; padding: 5px 15px;
+            border-radius: 5px; font-size: 0.8rem;
+            border: 1px solid #666;
+            transition: background 0.2s;
+        }
+        .btn-small:hover { background: #555; }
+        
+        .status {
+            margin-top: 10px; font-size: 0.9rem; height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📦 Project Assets</h1>
+    <p>Click below to download all images used in your "Happy 4th Month" site.</p>
+
+    <button class="btn-main" onclick="downloadAll()">Download All Assets ⬇️</button>
+    <div class="status" id="status"></div>
+
+    <div class="grid" id="grid">
+        <!-- JS will populate this -->
+    </div>
+
+    <script>
+        // List of all assets used in the final code
+        const assets = [
+            { name: "Slide0_BG_Couple.jpg", url: "https://i.ibb.co/sJgm8G7G/10a1cb8432aebf7e02f6ef7b0e2c55f7.jpg" },
+            { name: "Slide1_BG_Couple.jpg", url: "https://i.ibb.co/7dxkSCSs/download.jpg" },
+            { name: "Slide2_BG_Couple.jpg", url: "https://i.ibb.co/dwQw93zr/15491a474f709eb63c8fdcc79443bc48.jpg" },
+            { name: "Paw_Button.png", url: "https://i.ibb.co/q3xDJsTD/Screenshot-2025-11-29-221621-removebg-preview.png" },
+            { name: "Slide4_BG_Couple.jpg", url: "https://i.ibb.co/j9QMzjLW/5d05283ae3c50804a39cea88f874ddf4.jpg" },
+            { name: "Red_Arrow_Button.png", url: "https://i.ibb.co/S4K82G81/0ba638900dce9274bd56e7bd56e7c655959-removebg-preview.png" },
+            { name: "Slide5_BG_Art.png", url: "https://i.ibb.co/BVxFPb23/image.png" },
+            { name: "Small_Arrow_Button.png", url: "https://i.ibb.co/8DK3G70d/image-removebg-preview.png" },
+            { name: "Slide6_Interactive_1.png", url: "https://i.ibb.co/wh0fHVWt/image.png" },
+            { name: "Slide6_Interactive_2.png", url: "https://i.ibb.co/99qCZysc/image.png" },
+            { name: "Slide6_Letter_Paper.jpg", url: "https://i.ibb.co/YBvL4LSJ/30bcec1d72754caa74bb9a2c2bbe523b.jpg" },
+            { name: "Close_Button.png", url: "https://i.ibb.co/3ySY6s2w/0b6eda52d23cea7a7ba220eb6bf00266-removebg-preview.png" },
+            { name: "Next_Button.png", url: "https://i.ibb.co/ktRnJJM/945a148609ddb3055274b4031842b814-removebg-preview.png" },
+            { name: "Slide7_BG.png", url: "https://i.ibb.co/XfGHmXpr/image.png" },
+            { name: "Slide8_BG_Reels.jpg", url: "https://i.ibb.co/vvqdZ6ns/77bef6348038b599d38ab0bc27074caa.jpg" },
+            { name: "Slide9_BG.png", url: "https://i.ibb.co/gZJ7Pn7x/image.png" }
+        ];
+
+        const grid = document.getElementById('grid');
+        const statusDiv = document.getElementById('status');
+
+        // Populate Grid
+        assets.forEach(asset => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            card.innerHTML = `
+                <img src="${asset.url}" class="preview-img" alt="${asset.name}">
+                <a href="${asset.url}" target="_blank" download="${asset.name}" class="btn-small">Download</a>
+            `;
+            
+            grid.appendChild(card);
+        });
+
+        // Bulk Download Logic
+        async function downloadAll() {
+            statusDiv.innerText = "Starting downloads... Please allow popups if asked!";
+            
+            for (let i = 0; i < assets.length; i++) {
+                // We use a small delay between downloads to prevent browsers blocking them as spam
+                setTimeout(() => {
+                    forceDownload(assets[i].url, assets[i].name);
+                    statusDiv.innerText = `Downloading ${i + 1}/${assets.length}...`;
+                    
+                    if(i === assets.length - 1) {
+                        setTimeout(() => statusDiv.innerText = "All done! ✅ (Check your downloads folder)", 1000);
+                    }
+                }, i * 300); // 300ms delay between each
+            }
+        }
+
+        function forceDownload(url, fileName) {
+            // Create a temporary link and click it
+            const link = document.createElement('a');
+            link.href = url;
+            link.target = '_blank'; // Needed for cross-origin images
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+
+</body>
+</html>
+
